@@ -1,7 +1,10 @@
+import json
 from unittest.mock import patch, MagicMock
 from urllib.error import URLError, HTTPError
 
 from app.health_check import check_service
+from app import incidents as incidents_module
+from app.incidents import create_incident
 
 
 def test_check_service_returns_healthy():
@@ -79,3 +82,53 @@ def test_check_service_returns_unhealthy_on_http_error():
         "status": "unhealthy",
         "http_status": 404,
     }
+
+def test_create_incident(tmp_path, monkeypatch):
+    incident_file = tmp_path / "incidents.json"
+    monkeypatch.setattr(
+        incidents_module,
+        "INCIDENTS_FILE",
+        incident_file,
+    )
+
+    incident = create_incident(
+        service_name="worker",
+        status="unreachable",
+        http_status=None,
+    )
+
+    assert incident["service"] == "worker"
+    assert incident["status"] == "unreachable"
+    assert incident["http_status"] is None
+    assert "recorded_at" in incident
+
+    with incident_file.open("r", encoding="utf-8") as file:
+        saved_incidents = json.load(file)
+
+    assert saved_incidents == [incident]
+
+def test_create_incident_appends_to_existing_file(tmp_path, monkeypatch):
+    incident_file = tmp_path / "incidents.json"
+    monkeypatch.setattr(
+        incidents_module,
+        "INCIDENTS_FILE",
+        incident_file,
+    )
+
+    first_incident = create_incident(
+        service_name="api",
+        status="unhealthy",
+        http_status=500,
+    )
+
+    second_incident = create_incident(
+        service_name="worker",
+        status="unreachable",
+        http_status=None,
+    )
+
+    with incident_file.open("r", encoding="utf-8") as file:
+        saved_incidents = json.load(file)
+
+    assert saved_incidents == [first_incident, second_incident]
+    assert len(saved_incidents) == 2

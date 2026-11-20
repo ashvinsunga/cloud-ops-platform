@@ -1,6 +1,7 @@
 
 from urllib.request import urlopen
 from urllib.error import HTTPError, URLError
+from app.incidents import create_incident
 
 
 def check_service(service_name, url):
@@ -53,13 +54,21 @@ def main():
             healthy_count += 1
             print(f"OK: {service_name} is healthy")
 
-        elif result["status"] == "unreachable":
-            unreachable_count += 1
-            print(f"ALERT: {service_name} is unreachable")
-
         else:
-            unhealthy_count += 1
-            print(f"ALERT: {service_name} is unhealthy")
+            incident = create_incident(
+                service_name=service_name,
+                status=result["status"],
+                http_status=result["http_status"],
+            )
+
+            print(f"INCIDENT: {incident}")
+
+            if result["status"] == "unreachable":
+                unreachable_count += 1
+                print(f"ALERT: {service_name} is unreachable")
+            else:
+                unhealthy_count += 1
+                print(f"ALERT: {service_name} is unhealthy")
 
     print()
     print("Health Check Summary")
