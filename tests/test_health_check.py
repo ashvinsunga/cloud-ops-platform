@@ -132,3 +132,27 @@ def test_create_incident_appends_to_existing_file(tmp_path, monkeypatch):
 
     assert saved_incidents == [first_incident, second_incident]
     assert len(saved_incidents) == 2
+
+def test_create_incident_generates_unique_ids(tmp_path, monkeypatch):
+    incident_file = tmp_path / "incidents.json"
+    monkeypatch.setattr(
+        incidents_module,
+        "INCIDENTS_FILE",
+        incident_file,
+    )
+
+    first_incident = create_incident(
+        service_name="api",
+        status="unhealthy",
+        http_status=500,
+    )
+
+    second_incident = create_incident(
+        service_name="worker",
+        status="unreachable",
+        http_status=None,
+    )
+
+    assert first_incident["incident_id"]
+    assert second_incident["incident_id"]
+    assert first_incident["incident_id"] != second_incident["incident_id"]

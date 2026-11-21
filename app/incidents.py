@@ -1,4 +1,5 @@
 import json
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -8,11 +9,12 @@ INCIDENTS_FILE = Path("data/incidents.json")
 
 def create_incident(service_name, status, http_status):
     incident = {
-        "service": service_name,
-        "status": status,
-        "http_status": http_status,
-        "recorded_at": datetime.now(timezone.utc).isoformat(),
-    }
+    "incident_id": str(uuid.uuid4()),
+    "service": service_name,
+    "status": status,
+    "http_status": http_status,
+    "recorded_at": datetime.now(timezone.utc).isoformat(),
+}
 
     INCIDENTS_FILE.parent.mkdir(parents=True, exist_ok=True)
 
