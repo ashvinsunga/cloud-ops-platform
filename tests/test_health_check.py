@@ -267,3 +267,44 @@ def test_cannot_resolve_open_incident(tmp_path, monkeypatch):
         match="Only ACKNOWLEDGED incidents can be resolved",
     ):
         resolve_incident(incident["incident_id"])
+
+
+def test_get_all_incidents_returns_saved_incidents(tmp_path, monkeypatch):
+    incident_file = tmp_path / "incidents.json"
+    monkeypatch.setattr(
+        incidents_module,
+        "INCIDENTS_FILE",
+        incident_file,
+    )
+
+    first_incident = create_incident(
+        service_name="api",
+        status="unhealthy",
+        http_status=500,
+    )
+    second_incident = create_incident(
+        service_name="worker",
+        status="unreachable",
+        http_status=None,
+    )
+
+    incidents = incidents_module.get_all_incidents()
+
+    assert len(incidents) == 2
+    assert incidents[0]["incident_id"] == first_incident["incident_id"]
+    assert incidents[1]["incident_id"] == second_incident["incident_id"]
+
+
+def test_get_all_incidents_returns_empty_list_when_file_does_not_exist(
+    tmp_path, monkeypatch
+):
+    incident_file = tmp_path / "incidents.json"
+    monkeypatch.setattr(
+        incidents_module,
+        "INCIDENTS_FILE",
+        incident_file,
+    )
+
+    incidents = incidents_module.get_all_incidents()
+
+    assert incidents == []

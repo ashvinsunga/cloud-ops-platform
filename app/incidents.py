@@ -98,3 +98,11 @@ def resolve_incident(incident_id):
             return incident
 
     raise ValueError("Incident not found")
+
+
+def get_all_incidents():
+    if not INCIDENTS_FILE.exists():
+        return []
+
+    with INCIDENTS_FILE.open("r", encoding="utf-8") as file:
+        return json.load(file)
