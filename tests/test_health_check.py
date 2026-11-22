@@ -1,10 +1,16 @@
 import json
+import pytest
 from unittest.mock import patch, MagicMock
 from urllib.error import URLError, HTTPError
 
 from app.health_check import check_service
 from app import incidents as incidents_module
-from app.incidents import create_incident
+from app.incidents import (
+    create_incident,
+    determine_severity,
+    acknowledge_incident,
+    resolve_incident,
+)
 
 
 def test_check_service_returns_healthy():
@@ -101,6 +107,8 @@ def test_create_incident(tmp_path, monkeypatch):
     assert incident["status"] == "unreachable"
     assert incident["http_status"] is None
     assert "recorded_at" in incident
+    assert incident["severity"] == "HIGH"
+    assert incident["lifecycle_status"] == "OPEN"
 
     with incident_file.open("r", encoding="utf-8") as file:
         saved_incidents = json.load(file)
@@ -156,3 +164,106 @@ def test_create_incident_generates_unique_ids(tmp_path, monkeypatch):
     assert first_incident["incident_id"]
     assert second_incident["incident_id"]
     assert first_incident["incident_id"] != second_incident["incident_id"]
+
+
+def test_determine_severity_returns_high_for_unreachable():
+    assert determine_severity("unreachable", None) == "HIGH"
+
+
+def test_determine_severity_returns_high_for_server_error():
+    assert determine_severity("unhealthy", 500) == "HIGH"
+
+
+def test_determine_severity_returns_medium_for_unhealthy():
+    assert determine_severity("unhealthy", 404) == "MEDIUM"
+
+def test_acknowledge_incident(tmp_path, monkeypatch):
+    incident_file = tmp_path / "incidents.json"
+    monkeypatch.setattr(
+        incidents_module,
+        "INCIDENTS_FILE",
+        incident_file,
+    )
+
+    incident = create_incident(
+        service_name="worker",
+        status="unreachable",
+        http_status=None,
+    )
+
+    acknowledged = acknowledge_incident(incident["incident_id"])
+
+    assert acknowledged["lifecycle_status"] == "ACKNOWLEDGED"
+    assert acknowledged["incident_id"] == incident["incident_id"]
+
+    with incident_file.open("r", encoding="utf-8") as file:
+        saved_incidents = json.load(file)
+
+    assert saved_incidents[0]["lifecycle_status"] == "ACKNOWLEDGED"
+
+
+def test_cannot_acknowledge_incident_twice(tmp_path, monkeypatch):
+    incident_file = tmp_path / "incidents.json"
+    monkeypatch.setattr(
+        incidents_module,
+        "INCIDENTS_FILE",
+        incident_file,
+    )
+
+    incident = create_incident(
+        service_name="worker",
+        status="unreachable",
+        http_status=None,
+    )
+
+    acknowledge_incident(incident["incident_id"])
+
+    with pytest.raises(ValueError, match="Only OPEN incidents can be acknowledged"):
+        acknowledge_incident(incident["incident_id"])
+
+
+def test_resolve_incident(tmp_path, monkeypatch):
+    incident_file = tmp_path / "incidents.json"
+    monkeypatch.setattr(
+        incidents_module,
+        "INCIDENTS_FILE",
+        incident_file,
+    )
+
+    incident = create_incident(
+        service_name="worker",
+        status="unreachable",
+        http_status=None,
+    )
+
+    acknowledge_incident(incident["incident_id"])
+    resolved = resolve_incident(incident["incident_id"])
+
+    assert resolved["lifecycle_status"] == "RESOLVED"
+    assert resolved["incident_id"] == incident["incident_id"]
+
+    with incident_file.open("r", encoding="utf-8") as file:
+        saved_incidents = json.load(file)
+
+    assert saved_incidents[0]["lifecycle_status"] == "RESOLVED"
+
+
+def test_cannot_resolve_open_incident(tmp_path, monkeypatch):
+    incident_file = tmp_path / "incidents.json"
+    monkeypatch.setattr(
+        incidents_module,
+        "INCIDENTS_FILE",
+        incident_file,
+    )
+
+    incident = create_incident(
+        service_name="worker",
+        status="unreachable",
+        http_status=None,
+    )
+
+    with pytest.raises(
+        ValueError,
+        match="Only ACKNOWLEDGED incidents can be resolved",
+    ):
+        resolve_incident(incident["incident_id"])

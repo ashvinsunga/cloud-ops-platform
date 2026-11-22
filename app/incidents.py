@@ -7,14 +7,30 @@ from pathlib import Path
 INCIDENTS_FILE = Path("data/incidents.json")
 
 
+def determine_severity(status, http_status):
+    if status == "unreachable":
+        return "HIGH"
+
+    if http_status is not None and http_status >= 500:
+        return "HIGH"
+
+    if status == "unhealthy":
+        return "MEDIUM"
+
+    return "LOW"
+
+
 def create_incident(service_name, status, http_status):
+    severity = determine_severity(status, http_status)
     incident = {
-    "incident_id": str(uuid.uuid4()),
-    "service": service_name,
-    "status": status,
-    "http_status": http_status,
-    "recorded_at": datetime.now(timezone.utc).isoformat(),
-}
+        "incident_id": str(uuid.uuid4()),
+        "service": service_name,
+        "status": status,
+        "http_status": http_status,
+        "recorded_at": datetime.now(timezone.utc).isoformat(),
+        "severity": severity,
+        "lifecycle_status": "OPEN",
+    }
 
     INCIDENTS_FILE.parent.mkdir(parents=True, exist_ok=True)
 
@@ -30,3 +46,55 @@ def create_incident(service_name, status, http_status):
         json.dump(incidents, file, indent=4)
 
     return incident
+
+
+def acknowledge_incident(incident_id):
+    if not INCIDENTS_FILE.exists():
+        raise ValueError("Incident not found")
+
+    with INCIDENTS_FILE.open("r", encoding="utf-8") as file:
+        incidents = json.load(file)
+
+    for incident in incidents:
+        if incident.get("incident_id") == incident_id:
+            lifecycle_status = incident.get("lifecycle_status", "OPEN")
+
+            if lifecycle_status != "OPEN":
+                raise ValueError(
+                    "Only OPEN incidents can be acknowledged"
+                )
+
+            incident["lifecycle_status"] = "ACKNOWLEDGED"
+
+            with INCIDENTS_FILE.open("w", encoding="utf-8") as file:
+                json.dump(incidents, file, indent=4)
+
+            return incident
+
+    raise ValueError("Incident not found")
+
+
+def resolve_incident(incident_id):
+    if not INCIDENTS_FILE.exists():
+        raise ValueError("Incident not found")
+
+    with INCIDENTS_FILE.open("r", encoding="utf-8") as file:
+        incidents = json.load(file)
+
+    for incident in incidents:
+        if incident.get("incident_id") == incident_id:
+            lifecycle_status = incident.get("lifecycle_status", "OPEN")
+
+            if lifecycle_status != "ACKNOWLEDGED":
+                raise ValueError(
+                    "Only ACKNOWLEDGED incidents can be resolved"
+                )
+
+            incident["lifecycle_status"] = "RESOLVED"
+
+            with INCIDENTS_FILE.open("w", encoding="utf-8") as file:
+                json.dump(incidents, file, indent=4)
+
+            return incident
+
+    raise ValueError("Incident not found")
