@@ -65,6 +65,7 @@ def acknowledge_incident(incident_id):
                 )
 
             incident["lifecycle_status"] = "ACKNOWLEDGED"
+            incident["acknowledged_at"] = datetime.now(timezone.utc).isoformat()
 
             with INCIDENTS_FILE.open("w", encoding="utf-8") as file:
                 json.dump(incidents, file, indent=4)
@@ -91,6 +92,7 @@ def resolve_incident(incident_id):
                 )
 
             incident["lifecycle_status"] = "RESOLVED"
+            incident["resolved_at"] = datetime.now(timezone.utc).isoformat()
 
             with INCIDENTS_FILE.open("w", encoding="utf-8") as file:
                 json.dump(incidents, file, indent=4)

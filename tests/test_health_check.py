@@ -200,6 +200,7 @@ def test_acknowledge_incident(tmp_path, monkeypatch):
         saved_incidents = json.load(file)
 
     assert saved_incidents[0]["lifecycle_status"] == "ACKNOWLEDGED"
+    assert acknowledged["acknowledged_at"]
 
 
 def test_cannot_acknowledge_incident_twice(tmp_path, monkeypatch):
@@ -246,6 +247,7 @@ def test_resolve_incident(tmp_path, monkeypatch):
         saved_incidents = json.load(file)
 
     assert saved_incidents[0]["lifecycle_status"] == "RESOLVED"
+    assert resolved["resolved_at"]
 
 
 def test_cannot_resolve_open_incident(tmp_path, monkeypatch):
