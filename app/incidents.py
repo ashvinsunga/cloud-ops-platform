@@ -106,3 +106,13 @@ def get_all_incidents():
 
     with INCIDENTS_FILE.open("r", encoding="utf-8") as file:
         return json.load(file)
+
+
+def get_incidents_by_status(status):
+    incidents = get_all_incidents()
+
+    return [
+        incident
+        for incident in incidents
+        if incident.get("lifecycle_status", "OPEN") == status
+    ]

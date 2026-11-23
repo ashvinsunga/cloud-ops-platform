@@ -308,3 +308,31 @@ def test_get_all_incidents_returns_empty_list_when_file_does_not_exist(
     incidents = incidents_module.get_all_incidents()
 
     assert incidents == []
+
+
+def test_get_incidents_by_status_returns_matching_incidents(
+    tmp_path, monkeypatch
+):
+    incident_file = tmp_path / "incidents.json"
+    monkeypatch.setattr(
+        incidents_module, "INCIDENTS_FILE", incident_file
+    )
+
+    open_incident = create_incident(
+        service_name="api",
+        status="unhealthy",
+        http_status=500,
+    )
+
+    acknowledged_incident = create_incident(
+        service_name="worker",
+        status="unreachable",
+        http_status=None,
+    )
+
+    acknowledge_incident(acknowledged_incident["incident_id"])
+
+    open_incidents = incidents_module.get_incidents_by_status("OPEN")
+
+    assert len(open_incidents) == 1
+    assert open_incidents[0]["incident_id"] == open_incident["incident_id"]
