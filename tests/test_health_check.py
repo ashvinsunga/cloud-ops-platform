@@ -527,3 +527,35 @@ def test_get_incidents_newest_first(tmp_path, monkeypatch):
         "incident-3",
         "incident-1",
     ]
+
+
+def test_filter_incidents_applies_all_supplied_filters(tmp_path, monkeypatch):
+    incidents_file = tmp_path / "incidents.json"
+    monkeypatch.setattr(incidents_module, "INCIDENTS_FILE", incidents_file)
+
+    create_incident("api", "unreachable", None)
+    create_incident("api", "unhealthy", 500)
+    create_incident("database", "unreachable", None)
+
+    results = incidents_module.filter_incidents(
+        service="api",
+        severity="HIGH",
+        lifecycle_status="OPEN",
+    )
+
+    assert len(results) == 2
+    assert all(incident["service"] == "api" for incident in results)
+    assert all(incident["severity"] == "HIGH" for incident in results)
+    assert all(incident["lifecycle_status"] == "OPEN" for incident in results)
+
+
+def test_filter_incidents_without_filters_returns_all(tmp_path, monkeypatch):
+    incidents_file = tmp_path / "incidents.json"
+    monkeypatch.setattr(incidents_module, "INCIDENTS_FILE", incidents_file)
+
+    create_incident("api", "unreachable", None)
+    create_incident("database", "unhealthy", 500)
+
+    results = incidents_module.filter_incidents()
+
+    assert len(results) == 2

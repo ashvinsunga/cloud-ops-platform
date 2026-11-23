@@ -174,3 +174,24 @@ def get_incidents_newest_first():
         key=lambda incident: incident.get("recorded_at", ""),
         reverse=True,
     )
+
+
+def filter_incidents(service=None, severity=None, lifecycle_status=None):
+    incidents = get_all_incidents()
+
+    return [
+        incident
+        for incident in incidents
+        if (
+            (service is None or incident.get("service") == service)
+            and (
+                severity is None
+                or incident.get("severity") == severity
+            )
+            and (
+                lifecycle_status is None
+                or incident.get("lifecycle_status", "OPEN")
+                == lifecycle_status
+            )
+        )
+    ]
