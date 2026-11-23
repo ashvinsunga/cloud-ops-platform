@@ -154,3 +154,13 @@ def get_incidents_by_status_and_severity(status, severity):
             and incident.get("severity") == severity
         )
     ]
+
+
+def get_incidents_by_service(service_name):
+    incidents = get_all_incidents()
+
+    return [
+        incident
+        for incident in incidents
+        if incident.get("service") == service_name
+    ]

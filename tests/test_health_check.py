@@ -482,3 +482,17 @@ def test_get_incidents_paginated_rejects_invalid_parameters(
         incidents_module.get_incidents_paginated(
             page=page, page_size=page_size
         )
+
+
+def test_get_incidents_by_service(tmp_path, monkeypatch):
+    incidents_file = tmp_path / "incidents.json"
+    monkeypatch.setattr(incidents_module, "INCIDENTS_FILE", incidents_file)
+
+    create_incident("api", "unhealthy", 500)
+    create_incident("database", "unreachable", None)
+    create_incident("api", "unreachable", None)
+
+    results = incidents_module.get_incidents_by_service("api")
+
+    assert len(results) == 2
+    assert all(incident["service"] == "api" for incident in results)
