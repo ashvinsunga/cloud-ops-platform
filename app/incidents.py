@@ -177,6 +177,24 @@ def get_incidents_newest_first():
 
 
 def filter_incidents(service=None, severity=None, lifecycle_status=None):
+    valid_severities = {"LOW", "MEDIUM", "HIGH"}
+    valid_lifecycle_statuses = {"OPEN", "ACKNOWLEDGED", "RESOLVED"}
+
+    if severity is not None and severity not in valid_severities:
+        raise ValueError(
+            f"Invalid severity: {severity}. "
+            f"Valid values are {sorted(valid_severities)}"
+        )
+
+    if (
+        lifecycle_status is not None
+        and lifecycle_status not in valid_lifecycle_statuses
+    ):
+        raise ValueError(
+            f"Invalid lifecycle status: {lifecycle_status}. "
+            f"Valid values are {sorted(valid_lifecycle_statuses)}"
+        )
+
     incidents = get_all_incidents()
 
     return [

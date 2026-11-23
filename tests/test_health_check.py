@@ -598,3 +598,13 @@ def test_get_incident_summary_returns_zero_counts_when_empty(
         "resolved": 0,
         "high_severity": 0,
     }
+
+
+def test_filter_incidents_rejects_invalid_severity():
+    with pytest.raises(ValueError, match="Invalid severity"):
+        incidents_module.filter_incidents(severity="URGENT")
+
+
+def test_filter_incidents_rejects_invalid_lifecycle_status():
+    with pytest.raises(ValueError, match="Invalid lifecycle status"):
+        incidents_module.filter_incidents(lifecycle_status="FINISHED")
