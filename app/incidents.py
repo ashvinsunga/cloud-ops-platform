@@ -243,3 +243,18 @@ def get_incident_summary():
             if incident.get("severity") == "HIGH"
         ),
     }
+
+
+def calculate_resolution_time(incident):
+    acknowledged_at = incident.get("acknowledged_at")
+    resolved_at = incident.get("resolved_at")
+
+    if not acknowledged_at or not resolved_at:
+        raise ValueError(
+            "Incident must be acknowledged and resolved"
+        )
+
+    acknowledged_time = datetime.fromisoformat(acknowledged_at)
+    resolved_time = datetime.fromisoformat(resolved_at)
+
+    return resolved_time - acknowledged_time

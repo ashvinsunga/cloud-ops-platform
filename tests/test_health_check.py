@@ -10,6 +10,7 @@ from app.incidents import (
     determine_severity,
     acknowledge_incident,
     resolve_incident,
+    calculate_resolution_time,
 )
 
 
@@ -610,3 +611,26 @@ def test_filter_incidents_rejects_invalid_severity():
 def test_filter_incidents_rejects_invalid_lifecycle_status():
     with pytest.raises(ValueError, match="Invalid lifecycle status"):
         incidents_module.filter_incidents(lifecycle_status="FINISHED")
+
+
+def test_calculate_resolution_time():
+    incident = {
+        "acknowledged_at": "2026-11-23T10:00:00+00:00",
+        "resolved_at": "2026-11-23T10:25:00+00:00",
+    }
+
+    duration = calculate_resolution_time(incident)
+
+    assert duration.total_seconds() == 1500
+
+
+def test_calculate_resolution_time_requires_both_timestamps():
+    incident = {
+        "acknowledged_at": "2026-11-23T10:00:00+00:00",
+    }
+
+    with pytest.raises(
+        ValueError,
+        match="Incident must be acknowledged and resolved",
+    ):
+        calculate_resolution_time(incident)
