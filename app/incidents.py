@@ -116,3 +116,13 @@ def get_incidents_by_status(status):
         for incident in incidents
         if incident.get("lifecycle_status", "OPEN") == status
     ]
+
+
+def get_incidents_by_severity(severity):
+    incidents = get_all_incidents()
+
+    return [
+        incident
+        for incident in incidents
+        if incident.get("severity") == severity
+    ]

@@ -336,3 +336,33 @@ def test_get_incidents_by_status_returns_matching_incidents(
 
     assert len(open_incidents) == 1
     assert open_incidents[0]["incident_id"] == open_incident["incident_id"]
+
+
+def test_get_incidents_by_severity_returns_matching_incidents(
+    tmp_path, monkeypatch
+):
+    incident_file = tmp_path / "incidents.json"
+    monkeypatch.setattr(
+        incidents_module, "INCIDENTS_FILE", incident_file
+    )
+
+    high_incident = create_incident(
+        service_name="api",
+        status="unreachable",
+        http_status=None,
+    )
+
+    medium_incident = create_incident(
+        service_name="database",
+        status="unhealthy",
+        http_status=400,
+    )
+
+    acknowledge_incident(high_incident["incident_id"])
+
+    high_incidents = incidents_module.get_incidents_by_severity("HIGH")
+
+    assert len(high_incidents) == 1
+    assert high_incidents[0]["incident_id"] == high_incident["incident_id"]
+    assert high_incidents[0]["lifecycle_status"] == "ACKNOWLEDGED"
+    assert high_incidents[0]["incident_id"] != medium_incident["incident_id"]
