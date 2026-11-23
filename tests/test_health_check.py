@@ -366,3 +366,55 @@ def test_get_incidents_by_severity_returns_matching_incidents(
     assert high_incidents[0]["incident_id"] == high_incident["incident_id"]
     assert high_incidents[0]["lifecycle_status"] == "ACKNOWLEDGED"
     assert high_incidents[0]["incident_id"] != medium_incident["incident_id"]
+
+
+def test_get_incidents_by_status_and_severity_returns_matching_incidents(
+    tmp_path, monkeypatch
+):
+    incident_file = tmp_path / "incidents.json"
+    monkeypatch.setattr(
+        incidents_module, "INCIDENTS_FILE", incident_file
+    )
+
+    matching_incident = create_incident(
+        service_name="api",
+        status="unreachable",
+        http_status=None,
+    )
+
+    acknowledged_incident = create_incident(
+        service_name="worker",
+        status="unreachable",
+        http_status=None,
+    )
+    acknowledge_incident(acknowledged_incident["incident_id"])
+
+    medium_incident = create_incident(
+        service_name="database",
+        status="unhealthy",
+        http_status=400,
+    )
+
+    matching_incidents = (
+        incidents_module.get_incidents_by_status_and_severity(
+            "OPEN", "HIGH"
+        )
+    )
+
+    assert len(matching_incidents) == 1
+    assert (
+        matching_incidents[0]["incident_id"]
+        == matching_incident["incident_id"]
+    )
+    assert (
+        matching_incidents[0]["lifecycle_status"] == "OPEN"
+    )
+    assert matching_incidents[0]["severity"] == "HIGH"
+    assert (
+        matching_incidents[0]["incident_id"]
+        != acknowledged_incident["incident_id"]
+    )
+    assert (
+        matching_incidents[0]["incident_id"]
+        != medium_incident["incident_id"]
+    )
