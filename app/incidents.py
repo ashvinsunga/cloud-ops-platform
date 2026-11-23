@@ -164,3 +164,13 @@ def get_incidents_by_service(service_name):
         for incident in incidents
         if incident.get("service") == service_name
     ]
+
+
+def get_incidents_newest_first():
+    incidents = get_all_incidents()
+
+    return sorted(
+        incidents,
+        key=lambda incident: incident.get("recorded_at", ""),
+        reverse=True,
+    )

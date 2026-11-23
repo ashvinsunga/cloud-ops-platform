@@ -496,3 +496,34 @@ def test_get_incidents_by_service(tmp_path, monkeypatch):
 
     assert len(results) == 2
     assert all(incident["service"] == "api" for incident in results)
+
+
+def test_get_incidents_newest_first(tmp_path, monkeypatch):
+    incidents_file = tmp_path / "incidents.json"
+    monkeypatch.setattr(incidents_module, "INCIDENTS_FILE", incidents_file)
+
+    incidents = [
+        {
+            "incident_id": "incident-1",
+            "recorded_at": "2026-11-20T08:00:00+00:00",
+        },
+        {
+            "incident_id": "incident-2",
+            "recorded_at": "2026-11-20T10:00:00+00:00",
+        },
+        {
+            "incident_id": "incident-3",
+            "recorded_at": "2026-11-20T09:00:00+00:00",
+        },
+    ]
+
+    incidents_file.parent.mkdir(parents=True, exist_ok=True)
+    incidents_file.write_text(json.dumps(incidents), encoding="utf-8")
+
+    results = incidents_module.get_incidents_newest_first()
+
+    assert [incident["incident_id"] for incident in results] == [
+        "incident-2",
+        "incident-3",
+        "incident-1",
+    ]
