@@ -559,3 +559,42 @@ def test_filter_incidents_without_filters_returns_all(tmp_path, monkeypatch):
     results = incidents_module.filter_incidents()
 
     assert len(results) == 2
+
+
+def test_get_incident_summary_counts_incidents_correctly(tmp_path, monkeypatch):
+    incidents_file = tmp_path / "incidents.json"
+    monkeypatch.setattr(incidents_module, "INCIDENTS_FILE", incidents_file)
+
+    create_incident("api", "unreachable", None)
+    create_incident("database", "unhealthy", 500)
+    resolved_incident = create_incident("api", "unhealthy", 200)
+
+    incidents_module.acknowledge_incident(resolved_incident["incident_id"])
+    incidents_module.resolve_incident(resolved_incident["incident_id"])
+
+    summary = incidents_module.get_incident_summary()
+
+    assert summary == {
+        "total": 3,
+        "open": 2,
+        "acknowledged": 0,
+        "resolved": 1,
+        "high_severity": 2,
+    }
+
+
+def test_get_incident_summary_returns_zero_counts_when_empty(
+    tmp_path, monkeypatch
+):
+    incidents_file = tmp_path / "incidents.json"
+    monkeypatch.setattr(incidents_module, "INCIDENTS_FILE", incidents_file)
+
+    summary = incidents_module.get_incident_summary()
+
+    assert summary == {
+        "total": 0,
+        "open": 0,
+        "acknowledged": 0,
+        "resolved": 0,
+        "high_severity": 0,
+    }

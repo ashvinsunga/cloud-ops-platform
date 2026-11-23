@@ -195,3 +195,31 @@ def filter_incidents(service=None, severity=None, lifecycle_status=None):
             )
         )
     ]
+
+
+def get_incident_summary():
+    incidents = get_all_incidents()
+
+    return {
+        "total": len(incidents),
+        "open": sum(
+            1
+            for incident in incidents
+            if incident.get("lifecycle_status", "OPEN") == "OPEN"
+        ),
+        "acknowledged": sum(
+            1
+            for incident in incidents
+            if incident.get("lifecycle_status", "OPEN") == "ACKNOWLEDGED"
+        ),
+        "resolved": sum(
+            1
+            for incident in incidents
+            if incident.get("lifecycle_status", "OPEN") == "RESOLVED"
+        ),
+        "high_severity": sum(
+            1
+            for incident in incidents
+            if incident.get("severity") == "HIGH"
+        ),
+    }
