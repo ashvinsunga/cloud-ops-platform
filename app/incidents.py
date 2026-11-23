@@ -108,6 +108,21 @@ def get_all_incidents():
         return json.load(file)
 
 
+def get_incidents_paginated(page=1, page_size=10):
+    if page < 1:
+        raise ValueError("Page must be at least 1")
+
+    if page_size < 1:
+        raise ValueError("Page size must be at least 1")
+
+    incidents = get_all_incidents()
+
+    start = (page - 1) * page_size
+    end = start + page_size
+
+    return incidents[start:end]
+
+
 def get_incidents_by_status(status):
     incidents = get_all_incidents()
 

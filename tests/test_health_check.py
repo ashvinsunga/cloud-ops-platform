@@ -418,3 +418,67 @@ def test_get_incidents_by_status_and_severity_returns_matching_incidents(
         matching_incidents[0]["incident_id"]
         != medium_incident["incident_id"]
     )
+
+
+
+def test_get_incidents_paginated_returns_requested_page(
+    tmp_path, monkeypatch
+):
+    incident_file = tmp_path / "incidents.json"
+    monkeypatch.setattr(
+        incidents_module, "INCIDENTS_FILE", incident_file
+    )
+
+    for number in range(1, 6):
+        create_incident(
+            service_name=f"service-{number}",
+            status="unhealthy",
+            http_status=500,
+        )
+
+    page = incidents_module.get_incidents_paginated(
+        page=2, page_size=2
+    )
+
+    assert len(page) == 2
+    assert page[0]["service"] == "service-3"
+    assert page[1]["service"] == "service-4"
+
+
+def test_get_incidents_paginated_returns_empty_list_for_missing_page(
+    tmp_path, monkeypatch
+):
+    incident_file = tmp_path / "incidents.json"
+    monkeypatch.setattr(
+        incidents_module, "INCIDENTS_FILE", incident_file
+    )
+
+    create_incident(
+        service_name="api",
+        status="unhealthy",
+        http_status=500,
+    )
+
+    page = incidents_module.get_incidents_paginated(
+        page=2, page_size=10
+    )
+
+    assert page == []
+
+
+@pytest.mark.parametrize(
+    ("page", "page_size"),
+    [
+        (0, 10),
+        (-1, 10),
+        (1, 0),
+        (1, -1),
+    ],
+)
+def test_get_incidents_paginated_rejects_invalid_parameters(
+    page, page_size
+):
+    with pytest.raises(ValueError):
+        incidents_module.get_incidents_paginated(
+            page=page, page_size=page_size
+        )
