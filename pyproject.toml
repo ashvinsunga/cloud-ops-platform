@@ -1,0 +1,16 @@
+
+[project]
+name = "cloud-ops-platform"
+version = "0.1.0"
+description = "Cloud Operations and Incident Response Platform"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.165.0",
+    "uvicorn==0.54.0",
+    "httpx2==2.16.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+]
