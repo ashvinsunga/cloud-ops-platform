@@ -6,3 +6,10 @@ services:
       - "8000:8000"
     volumes:
       - ./data:/app/data
+
+  test:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    profiles:
+      - test
