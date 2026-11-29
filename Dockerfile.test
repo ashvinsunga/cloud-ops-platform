@@ -8,7 +8,6 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 COPY app ./app
 COPY tests ./tests
-COPY data ./data
 
 RUN pip install --no-cache-dir uv \
     && uv sync --frozen --no-install-project
