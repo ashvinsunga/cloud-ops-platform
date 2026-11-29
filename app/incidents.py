@@ -1,8 +1,7 @@
 import json
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-
 
 INCIDENTS_FILE = Path("data/incidents.json")
 
@@ -27,7 +26,7 @@ def create_incident(service_name, status, http_status):
         "service": service_name,
         "status": status,
         "http_status": http_status,
-        "recorded_at": datetime.now(timezone.utc).isoformat(),
+        "recorded_at": datetime.now(UTC).isoformat(),
         "severity": severity,
         "lifecycle_status": "OPEN",
     }
@@ -65,7 +64,7 @@ def acknowledge_incident(incident_id):
                 )
 
             incident["lifecycle_status"] = "ACKNOWLEDGED"
-            incident["acknowledged_at"] = datetime.now(timezone.utc).isoformat()
+            incident["acknowledged_at"] = datetime.now(UTC).isoformat()
 
             with INCIDENTS_FILE.open("w", encoding="utf-8") as file:
                 json.dump(incidents, file, indent=4)
@@ -92,7 +91,7 @@ def resolve_incident(incident_id):
                 )
 
             incident["lifecycle_status"] = "RESOLVED"
-            incident["resolved_at"] = datetime.now(timezone.utc).isoformat()
+            incident["resolved_at"] = datetime.now(UTC).isoformat()
 
             with INCIDENTS_FILE.open("w", encoding="utf-8") as file:
                 json.dump(incidents, file, indent=4)

@@ -2,9 +2,9 @@ from fastapi import FastAPI, Query
 
 from app.incidents import (
     get_all_incidents,
-    get_incidents_paginated,
-    get_incidents_by_status,
     get_incidents_by_severity,
+    get_incidents_by_status,
+    get_incidents_paginated,
 )
 
 app = FastAPI()

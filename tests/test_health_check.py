@@ -1,16 +1,17 @@
 import json
-import pytest
-from unittest.mock import patch, MagicMock
-from urllib.error import URLError, HTTPError
+from unittest.mock import MagicMock, patch
+from urllib.error import HTTPError, URLError
 
-from app.health_check import check_service
+import pytest
+
 from app import incidents as incidents_module
+from app.health_check import check_service
 from app.incidents import (
+    acknowledge_incident,
+    calculate_resolution_time,
     create_incident,
     determine_severity,
-    acknowledge_incident,
     resolve_incident,
-    calculate_resolution_time,
 )
 
 
