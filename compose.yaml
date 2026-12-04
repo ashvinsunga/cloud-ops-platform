@@ -14,7 +14,6 @@ services:
         awslogs-region: us-east-1
         awslogs-group: /cloud-ops-platform/api
         awslogs-create-group: "true"
-        awslogs-stream-prefix: cloud-ops-api
 
   test:
     build:
