@@ -10,8 +10,15 @@ COPY pyproject.toml uv.lock ./
 COPY app ./app
 COPY data ./data
 
+RUN chown -R 10001:1001 /app/data
+
 RUN pip install --no-cache-dir uv \
     && uv sync --frozen --no-dev --no-install-project
+
+RUN groupadd --gid 1001 appgroup \
+    && useradd --uid 10001 --gid 1001 --create-home --shell /usr/sbin/nologin appuser
+
+USER 10001:1001
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD [".venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
