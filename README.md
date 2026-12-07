@@ -1,40 +1,69 @@
 # Cloud Operations and Incident Response Platform
 
-A hands-on cloud engineering project for monitoring services, detecting
-failures, recording incidents, and documenting troubleshooting procedures.
+A hands-on cloud engineering project that demonstrates application health monitoring, incident tracking, containerized deployment, AWS operations, and operational recovery procedures.
 
 ## Project Goals
 
-- Monitor application health.
-- Detect and record service incidents.
-- Investigate failures using logs and diagnostic tools.
-- Automate infrastructure deployment.
-- Apply cloud security best practices.
-- Document incident resolution and prevention.
+- Monitor application health through API endpoints and Docker health checks.
+- Record and manage service incidents.
+- Containerize the application using Docker and Docker Compose.
+- Deploy the application to AWS EC2.
+- Collect application logs and configure monitoring and alerting with Amazon CloudWatch.
+- Apply security practices, including running the API as a non-root container user.
+- Document deployment, troubleshooting, and recovery procedures.
 
-## Planned Technology Stack
+## Technology Stack
 
-- Python
-- FastAPI
-- PostgreSQL
-- Docker
-- Git and GitHub
-- AWS
-- Terraform
-- GitHub Actions
-- Amazon CloudWatch
+- **Language:** Python 3.12
+- **API:** FastAPI
+- **Containerization:** Docker and Docker Compose
+- **Cloud Platform:** AWS EC2
+- **Monitoring and Logging:** Amazon CloudWatch
+- **Alerting:** CloudWatch Alarms and Amazon SNS
+- **Version Control:** Git and GitHub
+- **CI:** GitHub Actions
+- **Testing and Linting:** pytest and Ruff
+
+## Current Capabilities
+
+- API health endpoint.
+- Incident creation and tracking.
+- Incident status and severity filtering.
+- Paginated incident retrieval.
+- Incident summaries and resolution-time tracking.
+- Docker health checks and automatic container restart policy.
+- Non-root API container execution.
+- Automated tests and code linting through GitHub Actions.
+- CloudWatch log collection, metric filtering, alarm evaluation, and SNS email notifications.
+- Manual deployment and recovery documentation.
+
+## AWS Deployment
+
+The API is deployed on an AWS EC2 instance and managed through AWS Systems Manager Session Manager.
+
+The deployment uses Docker Compose, with application logs forwarded to CloudWatch Logs. A CloudWatch metric filter detects error messages, and an alarm can notify subscribers through Amazon SNS when the configured threshold is reached.
+
+The EC2 security group has no inbound rules. Administrative access uses Systems Manager rather than requiring inbound SSH access.
+
+## Documentation
+
+- [Deployment and Recovery Runbook](docs/runbooks/deployment-and-recovery.md) — deployment, verification, troubleshooting, rollback, and data-preservation procedures.
 
 ## Development Roadmap
 
-1. Build a local service health checker.
-2. Create an incident recording system.
-3. Containerize the application and database.
-4. Deploy the platform to AWS.
-5. Provision infrastructure with Terraform.
-6. Add automated testing and CI/CD.
-7. Implement monitoring, alerting, and incident runbooks.
-8. Practice realistic failure scenarios.
+- [x] Build the service health checker and incident API.
+- [x] Containerize the API with Docker and Docker Compose.
+- [x] Add automated testing and CI.
+- [x] Deploy the API to AWS EC2.
+- [x] Configure CloudWatch logging, metrics, alarms, and SNS notifications.
+- [x] Add Docker health checks and non-root container execution.
+- [x] Document deployment and recovery procedures.
+- [ ] Introduce PostgreSQL for persistent structured incident storage.
+- [ ] Provision infrastructure using Terraform.
+- [ ] Expand operational testing with realistic failure scenarios.
 
 ## Project Status
 
-Stage 1: Initial project setup.
+**Current stage:** Manual AWS deployment, monitoring, and operational documentation.
+
+The project is being developed incrementally, with emphasis on practical cloud operations, troubleshooting, security, and documented recovery procedures.
