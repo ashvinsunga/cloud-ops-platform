@@ -94,6 +94,23 @@ Expected result: HTTP `200 OK` with a response indicating that the API is health
 
 If the request fails, inspect the container logs and health-check details.
 
+### Step 3: Test the application-level API health check
+
+The API returns JSON containing a `status` field. The monitoring function parses this JSON and checks whether the status is `healthy`.
+
+```bash
+sudo docker exec cloud-ops-api python -c \
+  'from app.health_check import check_service; print(check_service("api", "http://127.0.0.1:8000/health"))'
+```
+
+Expected result:
+
+```text
+{'service': 'api', 'status': 'healthy', 'http_status': 200}
+```
+
+This command tests the API health-check function inside the running container. It does not run the full monitoring script or create incident records. The worker check is separate and requires a worker service listening on port `8001`.
+
 ## 6. Troubleshooting
 
 ### Check application logs
