@@ -18,7 +18,7 @@ from app.incidents import (
 def test_check_service_returns_healthy():
     mock_response = MagicMock()
     mock_response.__enter__.return_value.status = 200
-    mock_response.__enter__.return_value.read.return_value = b"healthy"
+    mock_response.__enter__.return_value.read.return_value = b'{"status": "healthy"}'
 
     with patch("app.health_check.urlopen", return_value=mock_response):
         result = check_service(
@@ -36,7 +36,7 @@ def test_check_service_returns_healthy():
 def test_check_service_returns_unhealthy_when_body_is_not_healthy():
     mock_response = MagicMock()
     mock_response.__enter__.return_value.status = 200
-    mock_response.__enter__.return_value.read.return_value = b"starting"
+    mock_response.__enter__.return_value.read.return_value = b'{"status": "starting"}'
 
     with patch("app.health_check.urlopen", return_value=mock_response):
         result = check_service(

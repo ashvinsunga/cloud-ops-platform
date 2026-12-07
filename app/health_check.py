@@ -1,4 +1,4 @@
-
+import json
 from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
 
@@ -9,9 +9,9 @@ def check_service(service_name, url):
     try:
         with urlopen(url, timeout=3) as response:
             status_code = response.status
-            body = response.read().decode("utf-8").strip()
+            body = json.loads(response.read().decode("utf-8"))
 
-            if status_code == 200 and body == "healthy":
+            if status_code == 200 and body.get("status") == "healthy":
                 return {
                     "service": service_name,
                     "status": "healthy",
