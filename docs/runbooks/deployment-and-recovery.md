@@ -183,6 +183,16 @@ Record the current version and relevant failure details.
 
 ### Step 2: Check out the known-good commit
 
+Before checking out the rollback commit, verify that the working tree is clean:
+
+```bash
+git status --short
+```
+
+If this command displays any changes, stop and investigate or preserve them before proceeding. Do not discard uncommitted work.
+
+Checking out a specific commit places Git in a detached HEAD state. This is intentional for a temporary rollback; avoid making new commits in this state.
+
 ```bash
 git fetch origin
 git checkout --detach <known-good-commit>
@@ -235,6 +245,17 @@ Important precautions:
 - Inspect the actual data files and create an appropriate backup before operations that could modify or delete them.
 
 The application currently uses JSON-file storage. Rolling back the application code does not automatically reverse changes already made to the JSON data.
+
+### Back up incident data before risky operations
+
+Before a rollback or any operation that may modify or delete incident data:
+
+1. Confirm whether `data/incidents.json` exists.
+2. If it exists, copy it to a separate backup location outside the project's `data/` directory.
+3. Confirm that the backup file exists and is readable before proceeding.
+4. Preserve the backup until the operation has been verified.
+
+Do not assume that rolling back application code also restores a previous version of the incident data.
 
 ## 10. Operational Notes
 
