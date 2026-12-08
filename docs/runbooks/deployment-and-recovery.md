@@ -109,7 +109,7 @@ Expected result:
 {'service': 'api', 'status': 'healthy', 'http_status': 200}
 ```
 
-This command tests the API health-check function inside the running container. It does not run the full monitoring script or create incident records. The worker check is separate and requires a worker service listening on port `8001`.
+This command tests the API health-check function inside the running container. It does not run the full monitoring script or create incident records. The full monitoring script currently checks only the deployed API and can create an incident record if the API is unhealthy or unreachable.
 
 ## 6. Troubleshooting
 

@@ -86,7 +86,7 @@ The Docker health check reports the API container's health. The application heal
 
 ## Operational Evidence
 
-- **Application quality:** Ruff linting passes and all 41 automated tests pass.
+- **Application quality:** Ruff linting passes and all 42 automated tests pass.
 - **Deployment:** API deployed to EC2 using Docker Compose.
 - **Security:** API runs as a non-root container user; the EC2 security group has no inbound rules.
 - **Access:** Administrative access uses Systems Manager Session Manager rather than inbound SSH.
