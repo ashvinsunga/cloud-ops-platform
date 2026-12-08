@@ -5,7 +5,7 @@ from urllib.error import HTTPError, URLError
 import pytest
 
 from app import incidents as incidents_module
-from app.health_check import check_service
+from app.health_check import check_service, main
 from app.incidents import (
     acknowledge_incident,
     calculate_resolution_time,
@@ -635,3 +635,23 @@ def test_calculate_resolution_time_requires_both_timestamps():
         match="Incident must be acknowledged and resolved",
     ):
         calculate_resolution_time(incident)
+
+
+def test_main_checks_only_configured_services():
+    healthy_result = {
+        "service": "api",
+        "status": "healthy",
+        "http_status": 200,
+    }
+
+    with (
+        patch("app.health_check.check_service", return_value=healthy_result) as mock_check,
+        patch("app.health_check.create_incident") as mock_create_incident,
+    ):
+        main()
+
+    mock_check.assert_called_once_with(
+        "api",
+        "http://127.0.0.1:8000/health",
+    )
+    mock_create_incident.assert_not_called()

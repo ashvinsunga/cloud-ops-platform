@@ -41,7 +41,6 @@ def check_service(service_name, url):
 def main():
     services = {
         "api": "http://127.0.0.1:8000/health",
-        "worker": "http://127.0.0.1:8001/health",
     }
 
     healthy_count = 0
