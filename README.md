@@ -45,6 +45,55 @@ The deployment uses Docker Compose, with application logs forwarded to CloudWatc
 
 The EC2 security group has no inbound rules. Administrative access uses Systems Manager rather than requiring inbound SSH access.
 
+## Architecture
+
+```text
+Developer
+   |
+   v
+GitHub Repository -----> GitHub Actions CI
+   |
+   v
+AWS EC2
+   |
+   v
+Docker Compose
+   |
+   v
+FastAPI Incident API
+   |                |
+   v                v
+Host-mounted     Docker health check
+JSON incident        |
+data                 v
+                 Container health
+                 status
+
+Container logs
+   |
+   v
+CloudWatch Logs
+   |
+   v
+Metric Filter --> CloudWatch Alarm --> Amazon SNS Email
+
+Administrative access: AWS Systems Manager Session Manager
+```
+
+Incident records are stored in a JSON file on the EC2 host and mounted into the API container. This keeps the data separate from the container image, but it is not a substitute for a database or an independent backup strategy.
+
+The Docker health check reports the API container's health. The application health-check script separately checks service endpoints and can create incident records when services are unhealthy or unreachable.
+
+## Operational Evidence
+
+- **Application quality:** Ruff linting passes and all 41 automated tests pass.
+- **Deployment:** API deployed to EC2 using Docker Compose.
+- **Security:** API runs as a non-root container user; the EC2 security group has no inbound rules.
+- **Access:** Administrative access uses Systems Manager Session Manager rather than inbound SSH.
+- **Monitoring:** Container logs are forwarded to CloudWatch Logs, with a metric filter, alarm, and SNS email notification configured and tested.
+- **Recovery:** Container recovery and incident-data persistence across container recreation have been verified.
+- **Documentation:** Deployment, verification, troubleshooting, rollback, and data-preservation procedures are documented in the runbook.
+
 ## Documentation
 
 - [Deployment and Recovery Runbook](docs/runbooks/deployment-and-recovery.md) — deployment, verification, troubleshooting, rollback, and data-preservation procedures.
