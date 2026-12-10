@@ -31,7 +31,7 @@ A hands-on cloud engineering project that demonstrates application health monito
 - Incident status and severity filtering.
 - Paginated incident retrieval.
 - Incident summaries and resolution-time tracking.
-- Docker health checks and automatic container restart policy.
+- Docker health checks and container restart policy (`unless-stopped`).
 - Non-root API container execution.
 - Automated tests and code linting through GitHub Actions.
 - CloudWatch log collection, metric filtering, alarm evaluation, and SNS email notifications.
@@ -82,7 +82,7 @@ Administrative access: AWS Systems Manager Session Manager
 
 Incident records are stored in a JSON file on the EC2 host and mounted into the API container. This keeps the data separate from the container image, but it is not a substitute for a database or an independent backup strategy.
 
-The Docker health check reports the API container's health. The application health-check script separately checks service endpoints and can create incident records when services are unhealthy or unreachable.
+The Docker health check reports the API container's health. The application-level health-check script checks the configured API endpoint and can create incident records when the API is unhealthy or unreachable.
 
 ## Operational Evidence
 
