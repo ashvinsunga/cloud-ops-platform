@@ -195,8 +195,11 @@ Checking out a specific commit places Git in a detached HEAD state. This is inte
 
 ```bash
 git fetch origin
+git cat-file -e "<known-good-commit>^{commit}"
 git checkout --detach <known-good-commit>
 ```
+
+The commit verification command must succeed before proceeding to checkout. If it fails, confirm the commit hash and investigate before continuing.
 
 This checks out a specific commit rather than a branch. It is appropriate for a temporary rollback, but it is not the normal development workflow.
 
