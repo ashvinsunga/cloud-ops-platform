@@ -164,6 +164,15 @@ If the API becomes unhealthy or stops responding:
 
 Avoid repeatedly restarting the container without investigating the cause.
 
+If a deployment completes but the API fails health verification, treat the deployment as unsuccessful.
+
+1. Inspect the container status and health-check results.
+2. Review application logs to identify the failure.
+3. If the new application version caused the failure, follow the rollback procedure in Section 8.
+4. Repeat the deployment verification steps and confirm the API is healthy before considering recovery complete.
+
+Do not assume Docker's restart policy will restore the previous application version.
+
 If the image build fails, check the existing container before taking further action. A failed build does not necessarily mean the currently running container has stopped.
 
 ## 8. Rollback Procedure
